@@ -1,0 +1,19 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="row align-items-center g-4">
+  <div class="col-md-7"><h1 class="display-5 fw-bold">Your college records, in one place</h1>
+    <div id="cap" class="stage"></div></div>
+  <div class="col-md-5">
+    <form method="post" class="panel">
+      <h2 class="h4 mb-3">Log in</h2>
+      <input type="hidden" name="csrf" value="{{ csrf() }}">
+      <label class="form-label" for="u">Username</label>
+      <input id="u" name="username" class="form-control mb-3" required autofocus>
+      <label class="form-label" for="p">Password</label>
+      <input id="p" type="password" name="password" class="form-control mb-3" required>
+      <button class="btn btn-primary w-100">Log in</button>
+      <p class="small text-muted mt-3 mb-0">Demo admin: admin / admin123<br>Demo student: student / student123</p>
+    </form>
+  </div>
+</div>
+{% endblock %}

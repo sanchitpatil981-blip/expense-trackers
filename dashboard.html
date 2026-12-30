@@ -1,0 +1,43 @@
+{% extends "index.html" %}
+{% block content %}
+<h1 class="mb-3">Analytics dashboard</h1>
+<div class="row g-3">
+  {% for label, n in [('Total students',total), ('Departments with students',dept|select|list|length), ('Active semesters',sem|select|list|length)] %}
+  <div class="col-md-4"><div class="panel"><div class="num" data-count="{{ n }}">{{ n }}</div>{{ label }}</div></div>
+  {% endfor %}
+  <div class="col-lg-5"><div class="panel h-100"><h2 class="h5">Department share</h2><canvas id="pie"></canvas></div></div>
+  <div class="col-lg-7"><div class="panel h-100"><h2 class="h5">Students per semester</h2><canvas id="bar"></canvas></div></div>
+  <div class="col-12"><div class="panel"><h2 class="h5">3D department view ({{ DEPTS|join(', ') }}, rotating)</h2><div id="bars3d" class="stage"></div></div></div>
+  <div class="col-12"><div class="panel table-responsive"><h2 class="h5">Department and semester statistics</h2>
+    <table class="table text-center mb-0">
+      <tr><th>Dept</th>{% for i in range(1,9) %}<th>Sem {{ i }}</th>{% endfor %}<th>Total</th></tr>
+      {% for d, row in matrix.items() %}
+      <tr><th>{{ d }}</th>{% for c in row %}<td>{{ c }}</td>{% endfor %}<td class="fw-bold">{{ row|sum }}</td></tr>
+      {% endfor %}
+    </table></div></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script type="application/json" id="stats">{{ {'labels': DEPTS, 'dept': dept, 'sem': sem}|tojson }}</script>
+<script>
+const {labels, dept, sem} = JSON.parse(document.getElementById('stats').textContent);
+const colors = ['#14213d','#f2a900','#14796f','#c8553d','#6c7bb8'];
+new Chart(document.getElementById('pie'), {type:'doughnut', data:{labels, datasets:[{data:dept, backgroundColor:colors}]}});
+new Chart(document.getElementById('bar'), {type:'bar', data:{labels:sem.map((_,i)=>'Sem '+(i+1)),
+  datasets:[{label:'Students', data:sem, backgroundColor:'#14796f', borderRadius:6}]},
+  options:{scales:{y:{beginAtZero:true, ticks:{precision:0}}}}});
+scene3d(document.getElementById('bars3d'), 9, g => {
+  const max = Math.max(...dept, 1);
+  dept.forEach((n,i) => {
+    const h = Math.max(n/max*3, .05), b = mesh(new THREE.BoxGeometry(.8,h,.8), colors[i]);
+    b.position.set((i-2)*1.3, h/2-1.5, 0); g.add(b);
+  });
+});
+if(!still) document.querySelectorAll('[data-count]').forEach(el => {
+  const end = +el.dataset.count, start = performance.now();
+  (function step(t){ const p = Math.min(Math.max((t-start)/900,0),1);
+    el.textContent = Math.round(end*p); if(p<1) requestAnimationFrame(step); })(start);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="row align-items-center g-4">
+  <div class="col-md-6">
+    <h1 class="display-5 fw-bold">Welcome, {{ session.user }}</h1>
+    <p class="lead">{{ 'Add, update and review student records.' if session.role=='admin' else 'Search student records and explore college statistics.' }}</p>
+    <a class="btn btn-primary btn-lg me-2" href="{{ url_for('view') }}">Browse students</a>
+    <a class="btn btn-outline-dark btn-lg" href="{{ url_for('dashboard') }}">Open dashboard</a>
+  </div>
+  <div class="col-md-6"><div id="cap" class="stage"></div></div>
+</div>
+{% endblock %}

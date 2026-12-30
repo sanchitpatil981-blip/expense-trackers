@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Management System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--gold:#f2a900;--teal:#14796f;--paper:#f3f5fa}
+body{background:var(--paper);color:var(--ink);font-family:'Source Sans 3',sans-serif}
+h1,h2,h3,.navbar-brand,.num{font-family:'Bricolage Grotesque',sans-serif}
+.navbar{background:var(--ink);border-bottom:4px solid var(--gold)}
+.panel{background:#fff;border:1px solid #dde2ee;border-radius:14px;padding:1.5rem}
+.btn-primary{background:var(--ink);border-color:var(--ink)}
+.btn-primary:hover{background:var(--teal);border-color:var(--teal)}
+.btn{transition:transform .2s}.btn:hover{transform:translateY(-2px)}
+main{animation:enter .5s ease-out}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+.num{font-size:2.6rem;font-weight:800}
+.stage{width:100%;height:340px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="navbar navbar-expand-md" data-bs-theme="dark">
+  <div class="container">
+    <a class="navbar-brand" href="{{ url_for('home') }}">🎓 CampusDesk</a>
+    {% if session.user %}
+    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#nav" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav me-auto">
+        {% for ep, label in [('home','Home'),('dashboard','Dashboard'),('view','Students')] %}
+        <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint==ep }}" href="{{ url_for(ep) }}">{{ label }}</a></li>
+        {% endfor %}
+        {% if session.role=='admin' %}<li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint=='add' }}" href="{{ url_for('add') }}">Add student</a></li>{% endif %}
+      </ul>
+      <form method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf" value="{{ csrf() }}">
+        <span class="text-light me-2">{{ session.user }}</span>
+        <button class="btn btn-sm btn-warning">Log out</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+<main class="container py-4">
+  {% for cat, msg in get_flashed_messages(with_categories=true) %}
+  <div class="alert alert-{{ cat }} alert-dismissible fade show">{{ msg }}<button class="btn-close" data-bs-dismiss="alert"></button></div>
+  {% endfor %}
+  {% block content %}{% endblock %}
+</main>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scene3d(el, z, build){
+  if(!el || !window.THREE) return;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45,1,.1,100);
+  const ren = new THREE.WebGLRenderer({antialias:true, alpha:true});
+  cam.position.set(0,3,z); cam.lookAt(0,0,0);
+  const light = new THREE.DirectionalLight(0xffffff,.8); light.position.set(3,6,5);
+  scene.add(light, new THREE.AmbientLight(0xffffff,.55));
+  const group = new THREE.Group(); scene.add(group); build(group);
+  el.appendChild(ren.domElement);
+  const size = () => { ren.setSize(el.clientWidth, el.clientHeight);
+    cam.aspect = el.clientWidth/el.clientHeight; cam.updateProjectionMatrix(); ren.render(scene,cam); };
+  addEventListener('resize', size); size();
+  if(!still) ren.setAnimationLoop(t => { group.rotation.y = t/2500;
+    group.position.y = Math.sin(t/900)*.12; ren.render(scene,cam); });
+}
+function mesh(geo, color){ return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({color})); }
+// 3D graduation cap
+scene3d(document.getElementById('cap'), 7, g => {
+  const top = mesh(new THREE.BoxGeometry(3.4,.15,3.4), 0x14213d); top.position.y=.5;
+  const base = mesh(new THREE.CylinderGeometry(1,1.1,1,32), 0x25365f);
+  const button = mesh(new THREE.SphereGeometry(.18,16,16), 0xf2a900); button.position.y=.65;
+  const cord = mesh(new THREE.BoxGeometry(1.7,.05,.05), 0xf2a900); cord.position.set(.85,.62,0);
+  const drop = mesh(new THREE.BoxGeometry(.05,1.1,.05), 0xf2a900); drop.position.set(1.72,.08,0);
+  const tassel = mesh(new THREE.ConeGeometry(.2,.55,16), 0xf2a900); tassel.position.set(1.72,-.7,0);
+  g.add(top, base, button, cord, drop, tassel); g.rotation.x=.15;
+});
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

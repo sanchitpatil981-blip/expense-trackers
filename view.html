@@ -1,0 +1,30 @@
+{% extends "index.html" %}
+{% block content %}
+<h1 class="mb-3">Students <span class="badge text-bg-warning">{{ count }}</span></h1>
+<form class="panel row g-2 mb-3 mx-0">
+  <div class="col-md-5"><input name="q" value="{{ q }}" class="form-control" placeholder="Search by name or USN"></div>
+  <div class="col-md-3"><select name="dept" class="form-select"><option value="">All departments</option>
+    {% for d in DEPTS %}<option {{ 'selected' if d==dept }}>{{ d }}</option>{% endfor %}</select></div>
+  <div class="col-md-2"><select name="sem" class="form-select"><option value="">All semesters</option>
+    {% for i in range(1,9) %}<option value="{{ i }}" {{ 'selected' if sem==i|string }}>Semester {{ i }}</option>{% endfor %}</select></div>
+  <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary flex-fill">Search</button><a class="btn btn-outline-secondary" href="{{ url_for('view') }}">Reset</a></div>
+</form>
+<div class="panel table-responsive">
+<table class="table table-hover align-middle">
+  <tr><th>USN</th><th>Name</th><th>Dept</th><th>Sem</th><th>Email</th><th>Phone</th>{% if session.role=='admin' %}<th>Actions</th>{% endif %}</tr>
+  {% for s in rows %}
+  <tr><td>{{ s.usn }}</td><td>{{ s.name }}</td><td>{{ s.department }}</td><td>{{ s.semester }}</td><td>{{ s.email }}</td><td>{{ s.phone }}</td>
+    {% if session.role=='admin' %}<td class="text-nowrap">
+      <a class="btn btn-sm btn-outline-primary" href="{{ url_for('update', sid=s.id) }}">Update</a>
+      <a class="btn btn-sm btn-outline-danger" href="{{ url_for('delete', sid=s.id) }}">Delete</a></td>{% endif %}
+  </tr>
+  {% else %}<tr><td colspan="7" class="text-center py-4">No students match. Reset the filters to see everyone.</td></tr>
+  {% endfor %}
+</table>
+<nav><ul class="pagination justify-content-center mb-0">
+  {% for p in range(1, pages+1) %}
+  <li class="page-item {{ 'active' if p==page }}"><a class="page-link" href="{{ url_for('view', page=p, q=q, dept=dept, sem=sem) }}">{{ p }}</a></li>
+  {% endfor %}
+</ul></nav>
+</div>
+{% endblock %}
